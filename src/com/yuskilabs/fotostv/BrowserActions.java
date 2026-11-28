@@ -237,10 +237,9 @@ final class BrowserActions {
             final List<String> lb = new ArrayList<String>(java.util.Arrays.asList("Pase", "Pase con música", "Recargar álbum", "Revisar ubicaciones"));
             final List<Integer> ic = new ArrayList<Integer>(java.util.Arrays.asList(R.drawable.ic_play, R.drawable.ic_music,
                     R.drawable.ic_refresh, R.drawable.ic_place));
-            if (mine) {
-                lb.add(0, "Seleccionar"); ic.add(0, R.drawable.ic_check);
-                lb.add(4, off ? "Mostrar álbum" : "Ocultar álbum"); ic.add(4, off ? R.drawable.ic_visibility : R.drawable.ic_visibility_off);
-            }
+            if (mine) { lb.add(0, "Seleccionar"); ic.add(0, R.drawable.ic_check); }
+            // también en los compartidos: la marca es solo de este perfil y no cambia nada en el del dueño
+            lb.add(mine ? 4 : 3, off ? "Mostrar álbum" : "Ocultar álbum"); ic.add(mine ? 4 : 3, off ? R.drawable.ic_visibility : R.drawable.ic_visibility_off);
             if (Extras.on(host, Extras.ALBUM_MUSIC)) { lb.add("Música del álbum"); ic.add(R.drawable.ic_volume); }
             if (Extras.on(host, Extras.DUPES)) { lb.add("Buscar repetidas"); ic.add(R.drawable.ic_copy); }
             if (pinned) { lb.add(e.coverKeys.size() > 1 ? "Quitar portadas" : "Quitar portada"); ic.add(R.drawable.ic_photo); }
@@ -335,6 +334,7 @@ final class BrowserActions {
         List<Prefs.Album> l = Prefs.albums(host);
         for (Prefs.Album al : l) for (Entry x : es) if (al.url.equals(x.url)) al.show = show;
         Prefs.saveAlbums(host, l);
+        for (Entry x : es) if (x.owner.length() > 0) Prefs.setShareMark(host, x.url, show);   // compartido: marca solo de este perfil
         if (!show && "all".equals(Prefs.albumMode(host))) Prefs.sp(host).edit().putString("albumMode", "selected").apply();
         host.refreshOff();
         host.showToast(show ? "Se mostrará en el salvapantallas." : "Oculto del salvapantallas (sigue en esta lista).");

@@ -3,6 +3,12 @@
 Todas las versiones de FotosTV, de la más reciente a la más antigua.
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## 8.1
+- Pantalla principal: el icono del perfil abre una ventana pequeña con los perfiles para elegir uno, en vez de pasar al siguiente en cada pulsación.
+- Álbumes compartidos: desde el menú del álbum, cada perfil puede ocultarlo o mostrarlo en su pase y su salvapantallas, sin cambiar nada en el perfil del dueño. Va en la copia de seguridad.
+- Filtrar: en cada categoría, «Todos» marca todos los valores y «Ninguno» los desmarca, sin cerrar la lista; «Aceptar» lo aplica (Atrás cierra sin cambiar nada).
+- La dirección de la web de configuración ya no toma conexiones internas de la tele (por ejemplo una IP que empieza por 172): usa siempre la del cable y, si no hay cable, la de la wifi.
+
 ## 8.0
 - Compartir álbumes entre perfiles: en Ajustes › Perfiles, al abrir un perfil, el botón «Compartir» elige en qué otros perfiles se ven sus álbumes (en la lista, el pase, el salvapantallas y las búsquedas), con el nombre del perfil de origen junto al título.
 - Los álbumes compartidos son de solo lectura: no se pueden renombrar, borrar, reordenar ni ocultar desde el otro perfil.

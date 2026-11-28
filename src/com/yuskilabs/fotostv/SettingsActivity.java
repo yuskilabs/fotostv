@@ -425,7 +425,7 @@ public class SettingsActivity extends Activity implements WebConfigServer.Listen
     private String extrasSig;
     private View searchBar, profileTile;
 
-    /** Icono cuadrado con el nombre del perfil en uso; al pulsarlo se pasa al siguiente (y cambian el PIN, el QR y los álbumes). */
+    /** Icono cuadrado con el nombre del perfil en uso; al pulsarlo se abre una ventana pequeña para elegir perfil (cambian el PIN, el QR y los álbumes). */
     private View profileTile() {
         final int cur = Prefs.profile(this);
         LinearLayout t = new LinearLayout(this);
@@ -467,30 +467,62 @@ public class SettingsActivity extends Activity implements WebConfigServer.Listen
                     Toast.makeText(SettingsActivity.this, "Solo hay el perfil «Familia». Añade más en Ajustes → Perfiles.", Toast.LENGTH_LONG).show();
                     return;
                 }
-                if (Prefs.anyCode(SettingsActivity.this)) {
-                    // con códigos, el siguiente podría tener uno y bloquear el paso a los demás: mejor elegir de una lista
-                    String[] labs = new String[l.size()];
-                    for (int i = 0; i < labs.length; i++)
-                        labs[i] = l.get(i)[1] + (l.get(i)[0].equals(String.valueOf(cur)) ? "   (en uso)" : "")
-                            + (Prefs.hasCode(SettingsActivity.this, Integer.parseInt(l.get(i)[0])) ? "   (con código)" : "");
-                    final java.util.List<String[]> ll = l;
-                    Dialogs.edgeKeys(new android.app.AlertDialog.Builder(SettingsActivity.this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                        .setTitle("Perfil")
-                        .setItems(labs, new android.content.DialogInterface.OnClickListener() {
-                            public void onClick(android.content.DialogInterface dd, int which) {
-                                if (ll.get(which)[0].equals(String.valueOf(cur))) return;
-                                switchProfile(Integer.parseInt(ll.get(which)[0]), ll.get(which)[1]);
-                            }
-                        })
-                        .setNegativeButton("Cancelar", null)
-                        .show());
-                    return;
-                }
-                int nx = (Prefs.profileIndex(SettingsActivity.this, cur) + 1) % l.size();
-                switchProfile(Integer.parseInt(l.get(nx)[0]), l.get(nx)[1]);
+                profilePicker(l, cur);
             }
         });
         return t;
+    }
+
+    /** Ventana pequeña con los perfiles (icono y nombre); el foco empieza en el que está en uso. */
+    private void profilePicker(final java.util.List<String[]> l, final int cur) {
+        final android.app.AlertDialog[] dl = new android.app.AlertDialog[1];
+        android.widget.ListAdapter ad = new android.widget.BaseAdapter() {
+            public int getCount() { return l.size(); }
+            public Object getItem(int i) { return l.get(i); }
+            public long getItemId(int i) { return i; }
+            public View getView(int i, View cv, android.view.ViewGroup parent) {
+                int id = Integer.parseInt(l.get(i)[0]);
+                LinearLayout r = new LinearLayout(SettingsActivity.this);
+                r.setOrientation(LinearLayout.HORIZONTAL);
+                r.setGravity(Gravity.CENTER_VERTICAL);
+                r.setPadding(dp(16), dp(8), dp(16), dp(8));
+                ImageView ic = new ImageView(SettingsActivity.this);
+                Ui.showProfileIcon(ic, id);
+                if (ic.getPaddingLeft() > 0) ic.setPadding(dp(5), dp(5), dp(5), dp(5));   // icono de la lista (con foto propia, sin margen)
+                GradientDrawable sq = new GradientDrawable();
+                sq.setColor(0xFF22364F);
+                sq.setCornerRadius(dp(6));
+                ic.setBackground(sq);
+                r.addView(ic, new LinearLayout.LayoutParams(dp(32), dp(32)));
+                String extra = id == cur ? "  (en uso)" : Prefs.hasCode(SettingsActivity.this, id) ? "  (con código)" : "";
+                TextView nm = text(l.get(i)[1] + extra, 16, Color.WHITE);
+                nm.setSingleLine(true);
+                nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                nm.setPadding(dp(14), 0, 0, 0);
+                if (id == cur) nm.setTypeface(Ui.BLACK);
+                r.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
+                return r;
+            }
+        };
+        dl[0] = new android.app.AlertDialog.Builder(this, android.app.AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+            .setTitle("Perfil")
+            .setAdapter(ad, new android.content.DialogInterface.OnClickListener() {
+                public void onClick(android.content.DialogInterface dd, int which) {
+                    if (l.get(which)[0].equals(String.valueOf(cur))) return;
+                    switchProfile(Integer.parseInt(l.get(which)[0]), l.get(which)[1]);
+                }
+            })
+            .create();
+        dl[0].show();
+        try {
+            android.view.WindowManager.LayoutParams wp = new android.view.WindowManager.LayoutParams();
+            wp.copyFrom(dl[0].getWindow().getAttributes());
+            wp.width = Math.min(dp(340), getResources().getDisplayMetrics().widthPixels - dp(32));
+            dl[0].getWindow().setAttributes(wp);
+            final int at = Math.max(0, Prefs.profileIndex(this, cur));
+            final android.widget.ListView lv = dl[0].getListView();
+            lv.post(new Runnable() { public void run() { lv.requestFocus(); lv.setSelection(at); } });
+        } catch (Throwable ignored) { }
     }
 
     /** Pasa a otro perfil; si tiene código, antes se pide. */
@@ -1161,15 +1193,17 @@ public class SettingsActivity extends Activity implements WebConfigServer.Listen
         }
     }
 
-    private static String localIp() {
+    /** IP de la tele en la red de casa: la del cable si está conectado; si no, la de la wifi. */
+    private String localIp() {
+        java.util.List<String[]> cands = new java.util.ArrayList<String[]>();
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback()) continue;
+                if (!ni.isUp() || ni.isLoopback() || ni.isVirtual() || ni.isPointToPoint()) continue;
                 for (InetAddress a : Collections.list(ni.getInetAddresses()))
-                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) cands.add(new String[]{ni.getName(), a.getHostAddress()});
             }
         } catch (Exception ignored) { }
-        return null;
+        return FxLogic.bestIp(cands);
     }
 
     private android.graphics.drawable.Drawable svBgFocus() {

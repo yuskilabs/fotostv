@@ -293,7 +293,9 @@ public class FilterActivity extends SettingsBase {
             labs[i] = vals.get(i) + "   (" + n(c == null ? 0 : c) + ")";
             on[i] = sel.get(cat).contains(vals.get(i));
         }
-        Dialogs.edgeKeys(new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
+        // «Todos» y «Ninguno» marcan o desmarcan toda la lista sin cerrar (luego se pueden tocar sueltos); «Aceptar» lo aplica.
+        // No cabe un cuarto botón: «Atrás» cierra sin cambiar nada.
+        final AlertDialog dlg = new AlertDialog.Builder(this, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
             .setTitle(CATS[cat])
             .setMultiChoiceItems(labs, on, new DialogInterface.OnMultiChoiceClickListener() {
                 public void onClick(DialogInterface d, int which, boolean checked) { on[which] = checked; }
@@ -306,11 +308,24 @@ public class FilterActivity extends SettingsBase {
                     refresh();
                 }
             })
-            .setNeutralButton("Ninguno", new DialogInterface.OnClickListener() {
-                public void onClick(DialogInterface d, int w) { sel.get(cat).clear(); refresh(); }
-            })
-            .setNegativeButton("Cancelar", null)
-            .show());
+            .setNeutralButton("Ninguno", null)
+            .setNegativeButton("Todos", null)
+            .show();
+        markAll(dlg, AlertDialog.BUTTON_NEGATIVE, on, true);
+        markAll(dlg, AlertDialog.BUTTON_NEUTRAL, on, false);
+        Dialogs.edgeKeys(dlg);
+    }
+
+    /** El botón marca (o desmarca) todos los valores de la lista sin cerrar la ventana. */
+    private static void markAll(AlertDialog dlg, int which, final boolean[] on, final boolean v) {
+        final android.widget.ListView lv = dlg.getListView();
+        Button b = dlg.getButton(which);
+        if (b == null || lv == null) return;
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View x) {
+                for (int i = 0; i < on.length; i++) { on[i] = v; lv.setItemChecked(i, v); }
+            }
+        });
     }
 
     /** Guarda lo elegido como filtro del pase y del salvapantallas, y vuelve a Ajustes. */

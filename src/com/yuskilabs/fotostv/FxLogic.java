@@ -715,4 +715,28 @@ final class FxLogic {
         for (int k : months) if (k / 12 == ny && (best < 0 || Math.abs(k % 12 - m) < Math.abs(best % 12 - m))) best = k;
         return best;
     }
+
+    /**
+     * Elige la IP de la tele en la red de casa entre las de sus conexiones ({nombre, ip}). Se descartan las conexiones
+     * internas (VPN, contenedores, punto de acceso…) y se prefiere el cable y, si no hay, la wifi; entre IPs, 192.168 antes que 10 y que 172.
+     */
+    static String bestIp(java.util.List<String[]> cands) {
+        String best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (String[] c : cands) {
+            String n = c[0] == null ? "" : c[0].toLowerCase(java.util.Locale.ROOT), ip = c[1];
+            if (ip == null || ip.length() == 0) continue;
+            int sc = 0;
+            if (n.startsWith("eth") || n.startsWith("en")) sc += 30;          // cable, siempre primero
+            else if (n.startsWith("wlan") || n.startsWith("wl")) sc += 20;    // wifi, si no hay cable
+            if (n.startsWith("docker") || n.startsWith("veth") || n.startsWith("br-") || n.startsWith("tun") || n.startsWith("tap")
+                || n.startsWith("ppp") || n.startsWith("rmnet") || n.startsWith("p2p") || n.startsWith("dummy") || n.startsWith("ap")
+                || n.startsWith("swlan") || n.startsWith("ipsec") || n.startsWith("wg") || n.startsWith("v4-")) sc -= 50;
+            if (ip.startsWith("192.168.")) sc += 6;
+            else if (ip.startsWith("10.")) sc += 4;
+            else if (ip.startsWith("172.")) sc += 1;
+            if (sc > bestScore) { bestScore = sc; best = ip; }
+        }
+        return best;
+    }
 }

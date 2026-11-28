@@ -108,6 +108,7 @@ class Prefs {
         "pv_all", "pv_fit", "pv_vert", "pv_videos"};
 
     private static boolean isSetting(String k) {
+        if (SHARE_MARK.equals(k)) return false;     // qué álbumes compartidos se ven en el pase es de cada perfil
         if (k.startsWith("fx_")) return true;
         for (String x : SETTING_KEYS) if (x.equals(k)) return true;
         return false;
@@ -431,15 +432,41 @@ class Prefs {
         if (os.isEmpty()) return l;
         java.util.Set<String> have = new java.util.HashSet<String>();
         for (Album a : l) have.add(a.url);
+        java.util.Map<String, Boolean> marks = shareMarks(c);
         for (int o : os) {
             for (Album a : parseAlbums(spOf(c, o))) {
                 if (!have.add(a.url)) continue;
                 a.owner = o;
                 a.ownerName = profileName(c, o);
+                Boolean m = marks.get(a.url);
+                if (m != null) a.show = m;          // este perfil lo ha mostrado u ocultado por su cuenta
                 l.add(a);
             }
         }
         return l;
+    }
+
+    // ---- mostrar u ocultar en el pase los álbumes que comparte otro perfil (8.1): marca propia de cada perfil ----
+    static final String SHARE_MARK = "fx_shareMark";   // líneas «1 url» (mostrar) o «0 url» (ocultar); sin línea, como lo tenga su dueño
+
+    static java.util.Map<String, Boolean> shareMarks(Context c) {
+        java.util.Map<String, Boolean> m = new java.util.HashMap<String, Boolean>();
+        for (String ln : sp(c).getString(SHARE_MARK, "").split("\n")) {
+            if (ln.length() < 3 || ln.charAt(1) != ' ') continue;
+            m.put(ln.substring(2), ln.charAt(0) == '1');
+        }
+        return m;
+    }
+
+    static void setShareMark(Context c, String url, boolean show) {
+        java.util.Map<String, Boolean> m = shareMarks(c);
+        m.put(url, show);
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<String, Boolean> e : new java.util.TreeMap<String, Boolean>(m).entrySet()) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(e.getValue() ? '1' : '0').append(' ').append(e.getKey());
+        }
+        sp(c).edit().putString(SHARE_MARK, sb.toString()).commit();
     }
 
     /** Fotos ocultas por este perfil y por los que le comparten álbumes: lo que alguien ocultó no se ve en ningún sitio. */

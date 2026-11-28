@@ -161,6 +161,21 @@ public class Tests {
         check("filtro: otra localidad no", !FilterData.matches(ft, fback, 1, -1));
         check("filtro: otro año no", !FilterData.matches(ft, fback, 2, -1));
 
+        // ---- IP de la tele en casa
+        List<String[]> ips = new ArrayList<String[]>();
+        ips.add(new String[]{"docker0", "172.17.0.1"});
+        ips.add(new String[]{"wlan0", "192.168.1.40"});
+        eq("ip: wifi antes que 172", FxLogic.bestIp(ips), "192.168.1.40");
+        List<String[]> ips2 = new ArrayList<String[]>();
+        ips2.add(new String[]{"tun0", "10.8.0.2"});
+        ips2.add(new String[]{"eth0", "172.20.1.5"});
+        eq("ip: cable 172 antes que vpn", FxLogic.bestIp(ips2), "172.20.1.5");
+        List<String[]> ips3 = new ArrayList<String[]>();
+        ips3.add(new String[]{"wlan0", "192.168.1.40"});
+        ips3.add(new String[]{"eth0", "192.168.1.41"});
+        eq("ip: cable antes que wifi", FxLogic.bestIp(ips3), "192.168.1.41");
+        eq("ip: sin conexiones", FxLogic.bestIp(new ArrayList<String[]>()), null);
+
         System.out.println(ok + " comprobaciones bien, " + bad + " mal.");
         if (bad > 0) System.exit(1);
     }
