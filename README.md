@@ -153,7 +153,7 @@ adb shell pm grant com.yuskilabs.fotostv android.permission.WRITE_SECURE_SETTING
 
 Después, en la pantalla principal, el botón **Inicio automático** elige el tiempo (1, 2, 5, 10, 15 o 30 minutos). Si falta algún permiso, la propia app muestra los pasos y los comandos con la IP de tu tele. El tiempo de FotosTV debe ser menor que el del reposo de la Fire TV. El servicio solo observa que se pulsa una tecla: no lee la pantalla ni guarda nada.
 
-El botón **Cerrar pase** (5, 10, 15 o 30 min, 1 h, 2 h, nunca; 10 min por defecto) cierra el pase si nadie toca el mando, para no dejar la pantalla encendida si la tele se apaga. Las flechas y OK reinician la cuenta.
+El botón **Cerrar pase** (5, 10, 15 o 30 min, 1 h, 2 h, nunca; 10 min por defecto) cierra el pase si nadie toca el mando, para no dejar la pantalla encendida si la tele se apaga. Las flechas y OK reinician la cuenta. Una vez cerrado así, el inicio automático no vuelve a abrir el pase hasta que abras la app (se recuerda aunque Android reinicie FotosTV, hasta 12 horas).
 
 Para quitar el inicio automático: `adb shell settings put secure enabled_accessibility_services ""` (esto también desactiva el resto de servicios de accesibilidad).
 

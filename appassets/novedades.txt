@@ -1,3 +1,6 @@
+## 8.1.1
+- Inicio automático: si el pase se cierra solo (temporizador «Cerrar pase»), ya no vuelve a abrirse aunque Android reinicie la app; el aviso se guarda 12 horas o hasta que abras la app. El salvapantallas del sistema también se cierra al instante en ese caso.
+
 ## 8.1
 - Pantalla principal: el icono del perfil abre una ventana pequeña con los perfiles para elegir uno, en vez de pasar al siguiente en cada pulsación.
 - Álbumes compartidos: desde el menú del álbum, cada perfil puede ocultarlo o mostrarlo en su pase y su salvapantallas, sin cambiar nada en el perfil del dueño. Va en la copia de seguridad.
@@ -32,7 +35,4 @@
 - Filtrar: en las listas de valores (Año, Mes…), izquierda o derecha lleva el foco a los botones de abajo (Aceptar), y otra vez izquierda o derecha desde el borde de los botones lo devuelve a la fila donde estabas. Igual en los demás menús de lista con botones (lugar del salvapantallas, carpeta de música, copiar ajustes, elegir perfil).
 - Filtrar: «Ver fotos» ahora es un botón verde grande y centrado, y «Quitar filtros» uno rojizo a su lado.
 - Lo filtrado se puede guardar como álbum virtual: en el mosaico sale el botón «Guardar», igual que en las búsquedas, y el álbum se actualiza solo.
-
-## 7.29
-- Estadísticas y Filtrar enseñan «Cargando…» con una rueda que gira mientras cuentan las fotos (con muchas fotos tardan unos segundos), en vez de quedarse parados.
 

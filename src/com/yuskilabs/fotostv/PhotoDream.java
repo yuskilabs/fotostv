@@ -7,8 +7,8 @@ import android.widget.FrameLayout;
 public class PhotoDream extends DreamService {
     private Slideshow show;
     private final android.os.Handler hh = new android.os.Handler();
-    private final Runnable stopper = new Runnable() { public void run() { Session.autoClosed = true; Session.autoClosedAt = System.currentTimeMillis(); finish(); } };
-    private final Runnable timerEnd = new Runnable() { public void run() { Session.autoClosed = true; Session.autoClosedAt = System.currentTimeMillis(); finish(); } };   // temporizador (función extra)
+    private final Runnable stopper = new Runnable() { public void run() { Session.markClosed(PhotoDream.this); finish(); } };
+    private final Runnable timerEnd = new Runnable() { public void run() { Session.markClosed(PhotoDream.this); finish(); } };   // temporizador (función extra)
 
     private void armStop() {
         hh.removeCallbacks(stopper);
@@ -18,6 +18,7 @@ public class PhotoDream extends DreamService {
 
     @Override public void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (Session.autoClosed) { finish(); return; }   // ya se cerró solo: no vuelve hasta abrir la app
         setInteractive(true);          // las flechas controlan el pase
         setFullscreen(true);
         setScreenBright(true);

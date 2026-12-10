@@ -635,7 +635,7 @@ public class SettingsActivity extends Activity implements WebConfigServer.Listen
     @Override protected void onStart() {
         super.onStart();
         // abrir la app de verdad rearma el inicio automático (no la vuelta justo después de que el pase se cierre solo)
-        if (Session.autoClosed && System.currentTimeMillis() - Session.autoClosedAt > 4000) Session.autoClosed = false;
+        if (Session.autoClosed && System.currentTimeMillis() - Session.autoClosedAt > 4000) Session.clearClosed(this);
         if (extrasSig != null && !extrasSig.equals(extrasSig())) { recreate(); return; }
         Guest.purgeExpired(this);
         if ("folder".equals(Prefs.musicMode(this)) && android.os.Build.VERSION.SDK_INT >= 23

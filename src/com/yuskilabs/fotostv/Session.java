@@ -12,6 +12,15 @@ class Session {
     static String guestId;            // cuál (para cerrar el pase cuando caduque)
     static volatile long autoClosedAt;    // cuándo (para distinguir la vuelta al cerrarse de abrir la app de verdad)
     static volatile boolean autoClosed;  // el pase lo cerró el temporizador o «Cerrar pase»: el inicio automático no lo reabre hasta que se abra la app
+    /** Marca que el pase se cerró solo y lo guarda en disco, para que no se pierda si Android mata el proceso. */
+    static void markClosed(android.content.Context c) {
+        autoClosed = true; autoClosedAt = System.currentTimeMillis();
+        try { Prefs.meta(c).edit().putLong("autoClosedAt", autoClosedAt).commit(); } catch (Throwable ignored) { }
+    }
+    static void clearClosed(android.content.Context c) {
+        autoClosed = false;
+        try { Prefs.meta(c).edit().putLong("autoClosedAt", 0).commit(); } catch (Throwable ignored) { }
+    }
     static volatile boolean playerOn;  // hay un pase abierto (el inicio automático no debe tapar un pase manual)
     static int music;                 // 0 = según los ajustes, 1 = con música aunque esté desactivada (menú «Pase con música»)
     static String musicUrl;           // emisora propia del álbum del pase (función extra «Música por álbum»); null = la de Ajustes

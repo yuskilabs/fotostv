@@ -3,6 +3,9 @@
 Todas las versiones de FotosTV, de la más reciente a la más antigua.
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## 8.1.1
+- Inicio automático: si el pase se cierra solo (temporizador «Cerrar pase»), ya no vuelve a abrirse aunque Android reinicie la app; el aviso se guarda 12 horas o hasta que abras la app. El salvapantallas del sistema también se cierra al instante en ese caso.
+
 ## 8.1
 - Pantalla principal: el icono del perfil abre una ventana pequeña con los perfiles para elegir uno, en vez de pasar al siguiente en cada pulsación.
 - Álbumes compartidos: desde el menú del álbum, cada perfil puede ocultarlo o mostrarlo en su pase y su salvapantallas, sin cambiar nada en el perfil del dueño. Va en la copia de seguridad.

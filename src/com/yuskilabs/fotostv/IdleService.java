@@ -35,6 +35,7 @@ public class IdleService extends AccessibilityService {
     @Override protected void onServiceConnected() {
         last = System.currentTimeMillis();
         showing = false;
+        if (System.currentTimeMillis() - Prefs.meta(this).getLong("autoClosedAt", 0) < 12 * 3600000L) Session.autoClosed = true;   // el proceso pudo reiniciarse tras cerrarse el pase
         diag = "servicio activo";
         connected = true;
         h.removeCallbacks(check);

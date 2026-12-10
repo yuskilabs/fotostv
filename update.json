@@ -1,6 +1,6 @@
 {
-  "version": "8.1",
+  "version": "8.1.1",
   "apk": "https://raw.githubusercontent.com/yuskilabs/fotostv/main/dist/FotosTV.apk",
   "size": 952603,
-  "notes": "- Pantalla principal: el icono del perfil abre una ventana pequeña con los perfiles para elegir uno, en vez de pasar al siguiente en cada pulsación.\n- Álbumes compartidos: desde el menú del álbum, cada perfil puede ocultarlo o mostrarlo en su pase y su salvapantallas, sin cambiar nada en el perfil del dueño. Va en la copia de seguridad.\n- Filtrar: en cada categoría, «Todos» marca todos los valores y «Ninguno» los desmarca, sin cerrar la lista; «Aceptar» lo aplica (Atrás cierra sin cambiar nada).\n- La dirección de la web de configuración ya no toma conexiones internas de la tele (por ejemplo una IP que empieza por 172): usa siempre la del cable y, si no hay cable, la de la wifi."
+  "notes": "- Inicio automático: si el pase se cierra solo (temporizador «Cerrar pase»), ya no vuelve a abrirse aunque Android reinicie la app; el aviso se guarda 12 horas o hasta que abras la app. El salvapantallas del sistema también se cierra al instante en ese caso."
 }
